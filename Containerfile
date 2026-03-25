@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/python-311:latest as base
+FROM registry.access.redhat.com/ubi9/python-312:latest AS base
 
 USER root
 
@@ -13,8 +13,11 @@ RUN pip install huggingface-hub
 COPY download_model.py .
 
 # avoid issues with /tmp being too small
+# HF_HOME must also point to the cache mount, otherwise huggingface_hub
+# downloads blobs to ~/.cache/huggingface (overlay layer) AND /models,
+# effectively doubling disk usage during build
 RUN --mount=type=cache,target=/tmp \
-    TMPDIR=/tmp python download_model.py
+    TMPDIR=/tmp HF_HOME=/tmp python download_model.py
 
 FROM registry.access.redhat.com/ubi9/ubi-micro:9.4
 

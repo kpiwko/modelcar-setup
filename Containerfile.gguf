@@ -1,0 +1,24 @@
+FROM registry.access.redhat.com/ubi9/python-312:latest AS base
+
+USER root
+
+ARG MODEL_REPO=unsloth/Qwen3.5-35B-A3B-GGUF
+ARG MODEL_FILE=Qwen3.5-35B-A3B-Q4_K_M.gguf
+ARG HF_TOKEN
+
+ENV MODEL_REPO=${MODEL_REPO}
+ENV MODEL_FILE=${MODEL_FILE}
+ENV HF_TOKEN=${HF_TOKEN}
+
+RUN pip install huggingface-hub
+
+COPY download_model_gguf.py .
+
+# Single GGUF file downloads directly to /models - no large /tmp needed
+RUN python download_model_gguf.py
+
+FROM registry.access.redhat.com/ubi9/ubi-micro:9.4
+
+COPY --from=base /models /models
+
+USER 1001

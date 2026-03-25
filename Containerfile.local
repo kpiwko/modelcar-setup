@@ -2,8 +2,6 @@ FROM registry.access.redhat.com/ubi9/ubi-micro:9.4
 
 ARG LOCAL_DIR=./models
 
-ENV LOCAL_DIR=${LOCAL_DIR}
-
 COPY ${LOCAL_DIR} /models
 
 USER 1001
